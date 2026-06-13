@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-navy-50 text-navy-800 antialiased;
+  background-image:
+    radial-gradient(60rem 60rem at 110% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+    radial-gradient(50rem 50rem at -10% 0%, rgba(30, 41, 59, 0.06), transparent 55%);
+  background-attachment: fixed;
+}
+
+/* Reusable focus ring for interactive elements. */
+@layer components {
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-accent-glow/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+}
+
+/* Loading skeleton shimmer. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  @apply bg-navy-100;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.65),
+    transparent
+  );
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Hide number input spinners for a cleaner look. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

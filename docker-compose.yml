@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: drive-trip-logger-db
+    command: --default-authentication-plugin=caching_sha2_password
+    environment:
+      # All credentials come from the environment / .env, falling back to these
+      # defaults so `docker compose up` works out of the box.
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-rootpass}"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-drivetrip}"
+      MYSQL_USER: "${MYSQL_USER:-rove}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-rovepass}"
+    ports:
+      # Exposed so you can run the app locally against this container's MySQL.
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: drive-trip-logger
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "mysql://${MYSQL_USER:-rove}:${MYSQL_PASSWORD:-rovepass}@db:3306/${MYSQL_DATABASE:-drivetrip}"
+      NODE_ENV: "production"
+    restart: unless-stopped
+
+volumes:
+  db-data:

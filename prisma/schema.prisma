@@ -1,0 +1,26 @@
+// Prisma schema for Drive Trip Logger.
+// Datasource is MySQL; the connection string comes from DATABASE_URL (.env).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Trip {
+  id            String   @id @default(cuid())
+  startLocation String
+  endLocation   String
+  startTime     DateTime
+  endTime       DateTime
+  distance      Float
+  // Hold the full 500-char note; MySQL's default VARCHAR(191) would truncate.
+  notes         String?  @db.VarChar(500)
+  memorable     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([startTime])
+}

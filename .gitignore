@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+build
+.env
+*.db
+*.db-journal
+prisma/dev.db*
+.DS_Store
+npm-debug.log*
